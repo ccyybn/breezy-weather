@@ -80,7 +80,12 @@ object MultiCityWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 )
             } else {
                 setSmallIcon(
-                    ResourceHelper.getDefaultMinimalXmlIconId(current.weatherCode, dayTime)
+                    ResourceHelper.getDefaultMinimalXmlIconId(
+                        current.weatherCode,
+                        dayTime,
+                        locationList.getOrNull(0)?.forecastSource,
+                        current.weatherText
+                    )
                 )
             }
             setContent(
@@ -117,7 +122,14 @@ object MultiCityWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                         .getMethod("setSmallIcon", Icon::class.java)
                         .invoke(
                             notification,
-                            ResourceHelper.getMinimalIcon(provider, weatherCode, dayTime)
+                            ResourceHelper.getMinimalIcon(
+                                context,
+                                provider,
+                                weatherCode,
+                                dayTime,
+                                locationList.getOrNull(0)?.forecastSource,
+                                current.weatherText
+                            )
                         )
                 } catch (_: Exception) {
                     // do nothing.
@@ -156,11 +168,14 @@ object MultiCityWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 setImageViewUri(
                     R.id.notification_base_icon,
                     ResourceHelper.getWidgetNotificationIconUri(
+                        context,
                         provider,
                         weatherCode,
                         dayTime,
                         false,
-                        NotificationTextColor.GREY
+                        NotificationTextColor.GREY,
+                        location.forecastSource,
+                        current.weatherText
                     )
                 )
             }
@@ -249,17 +264,25 @@ object MultiCityWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 } else {
                     weather.today?.night?.weatherCode
                 }
+                val weatherText = if (cityDayTime) {
+                    weather.today?.day?.weatherText
+                } else {
+                    weather.today?.night?.weatherText
+                }
                 views.apply {
                     setViewVisibility(viewId.first, View.VISIBLE)
                     if (weatherCode != null) {
                         setImageViewUri(
                             viewId.second,
                             ResourceHelper.getWidgetNotificationIconUri(
+                                context,
                                 provider,
                                 weatherCode,
                                 cityDayTime,
                                 false,
-                                NotificationTextColor.GREY
+                                NotificationTextColor.GREY,
+                                location.forecastSource,
+                                weatherText
                             )
                         )
                     }

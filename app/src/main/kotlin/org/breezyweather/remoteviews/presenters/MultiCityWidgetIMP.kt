@@ -108,11 +108,14 @@ object MultiCityWidgetIMP : AbstractRemoteViewsPresenter() {
                         views.setImageViewUri(
                             cityId[2],
                             ResourceHelper.getWidgetNotificationIconUri(
+                                context,
                                 provider,
                                 it,
                                 true,
                                 minimalIcon,
-                                color.minimalIconColor
+                                color.minimalIconColor,
+                                location.forecastSource,
+                                location.weather?.dailyForecastStartingToday?.getOrNull(i)?.day?.weatherText
                             )
                         )
                     } ?: views.setViewVisibility(cityId[2], View.INVISIBLE)
@@ -122,11 +125,14 @@ object MultiCityWidgetIMP : AbstractRemoteViewsPresenter() {
                         views.setImageViewUri(
                             cityId[2],
                             ResourceHelper.getWidgetNotificationIconUri(
+                                context,
                                 provider,
                                 it,
                                 false,
                                 minimalIcon,
-                                color.minimalIconColor
+                                color.minimalIconColor,
+                                location.forecastSource,
+                                location.weather?.dailyForecastStartingToday?.getOrNull(i)?.night?.weatherText
                             )
                         )
                     } ?: views.setViewVisibility(cityId[2], View.INVISIBLE)

@@ -94,17 +94,25 @@ object NativeWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 )
             } else {
                 setSmallIcon(
-                    ResourceHelper.getDefaultMinimalXmlIconId(current.weatherCode, daytime)
+                    ResourceHelper.getDefaultMinimalXmlIconId(
+                        current.weatherCode,
+                        daytime,
+                        location.forecastSource,
+                        current.weatherText
+                    )
                 )
             }
             current.weatherCode?.let { weatherCode ->
                 setLargeIcon(
                     ResourceHelper.getWidgetNotificationIcon(
-                        provider,
-                        weatherCode,
-                        daytime,
+                        context = context,
+                        provider = provider,
+                        code = weatherCode,
+                        dayTime = daytime,
                         minimal = false,
-                        darkText = false
+                        darkText = false,
+                        forecastSource = location.forecastSource,
+                        weatherText = current.weatherText
                     ).toBitmap()
                 )
             }
@@ -129,7 +137,14 @@ object NativeWidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                         .getMethod("setSmallIcon", Icon::class.java)
                         .invoke(
                             notification,
-                            ResourceHelper.getMinimalIcon(provider, weatherCode, daytime)
+                            ResourceHelper.getMinimalIcon(
+                                context,
+                                provider,
+                                weatherCode,
+                                daytime,
+                                location.forecastSource,
+                                current.weatherText
+                            )
                         )
                 } catch (ignore: Exception) {
                     // do nothing.

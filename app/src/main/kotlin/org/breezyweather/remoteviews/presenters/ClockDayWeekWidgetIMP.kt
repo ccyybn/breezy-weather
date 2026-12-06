@@ -144,7 +144,16 @@ object ClockDayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
             views.setViewVisibility(R.id.widget_clock_day_week_icon, View.VISIBLE)
             views.setImageViewUri(
                 R.id.widget_clock_day_week_icon,
-                ResourceHelper.getWidgetNotificationIconUri(provider, it, dayTime, minimalIcon, color.minimalIconColor)
+                ResourceHelper.getWidgetNotificationIconUri(
+                    context,
+                    provider,
+                    it,
+                    dayTime,
+                    minimalIcon,
+                    color.minimalIconColor,
+                    location.forecastSource,
+                    weather.current?.weatherText
+                )
             )
         } ?: views.setViewVisibility(R.id.widget_clock_day_week_icon, View.INVISIBLE)
         views.setTextViewText(
@@ -213,11 +222,14 @@ object ClockDayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setImageViewUri(
                         dailyId[2],
                         ResourceHelper.getWidgetNotificationIconUri(
+                            context,
                             provider,
                             it,
                             dayTime = true,
                             minimalIcon,
-                            color.minimalIconColor
+                            color.minimalIconColor,
+                            location.forecastSource,
+                            weather.dailyForecastStartingToday.getOrNull(i)?.day?.weatherText
                         )
                     )
                 } ?: views.setViewVisibility(dailyId[2], View.INVISIBLE)
@@ -227,11 +239,14 @@ object ClockDayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setImageViewUri(
                         dailyId[2],
                         ResourceHelper.getWidgetNotificationIconUri(
+                            context,
                             provider,
                             it,
                             dayTime = false,
                             minimalIcon,
-                            color.minimalIconColor
+                            color.minimalIconColor,
+                            location.forecastSource,
+                            weather.dailyForecastStartingToday.getOrNull(i)?.night?.weatherText
                         )
                     )
                 } ?: views.setViewVisibility(dailyId[2], View.INVISIBLE)

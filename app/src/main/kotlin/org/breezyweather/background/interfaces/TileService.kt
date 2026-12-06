@@ -104,9 +104,12 @@ class TileService : TileService(), CoroutineScope {
                 tile.apply {
                     current.weatherCode?.let {
                         icon = ResourceHelper.getMinimalIcon(
+                            context,
                             ResourcesProviderFactory.newInstance,
                             it,
-                            locationRefreshed.isDaylight
+                            locationRefreshed.isDaylight,
+                            locationRefreshed.forecastSource,
+                            current.weatherText
                         )
                     }
                     tile.label = current.temperature?.temperature?.formatMeasure(

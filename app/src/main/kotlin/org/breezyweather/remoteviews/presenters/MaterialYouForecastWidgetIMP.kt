@@ -147,11 +147,14 @@ private fun buildRemoteViews(
         views.setImageViewUri(
             R.id.widget_material_you_forecast_currentIcon,
             ResourceHelper.getWidgetNotificationIconUri(
+                context,
                 provider,
                 it,
                 dayTime,
                 false,
-                NotificationTextColor.LIGHT
+                NotificationTextColor.LIGHT,
+                location.forecastSource,
+                weather.current?.weatherText
             )
         )
     } ?: views.setViewVisibility(R.id.widget_material_you_forecast_currentIcon, View.INVISIBLE)
@@ -246,11 +249,14 @@ private fun buildRemoteViews(
             views.setImageViewUri(
                 hourlyId[1],
                 ResourceHelper.getWidgetNotificationIconUri(
+                    context,
                     provider,
                     it,
                     weather.nextHourlyForecast[i].isDaylight,
                     false,
-                    NotificationTextColor.LIGHT
+                    NotificationTextColor.LIGHT,
+                    location.forecastSource,
+                    weather.nextHourlyForecast.getOrNull(i)?.weatherText
                 )
             )
         } ?: views.setViewVisibility(hourlyId[1], View.INVISIBLE)
@@ -327,11 +333,14 @@ private fun buildRemoteViews(
             views.setImageViewUri(
                 dailyId[1],
                 ResourceHelper.getWidgetNotificationIconUri(
+                    context,
                     provider,
                     it,
                     dayTime = true,
                     minimal = false,
-                    NotificationTextColor.LIGHT
+                    NotificationTextColor.LIGHT,
+                    location.forecastSource,
+                    weather.dailyForecastStartingToday.getOrNull(i)?.day?.weatherText
                 )
             )
         } ?: views.setViewVisibility(dailyId[1], View.INVISIBLE)
@@ -358,11 +367,14 @@ private fun buildRemoteViews(
             views.setImageViewUri(
                 dailyId[4],
                 ResourceHelper.getWidgetNotificationIconUri(
+                    context,
                     provider,
                     it,
                     dayTime = false,
                     minimal = false,
-                    NotificationTextColor.LIGHT
+                    NotificationTextColor.LIGHT,
+                    location.forecastSource,
+                    weather.dailyForecastStartingToday.getOrNull(i)?.night?.weatherText
                 )
             )
         } ?: views.setViewVisibility(dailyId[4], View.INVISIBLE)

@@ -216,7 +216,16 @@ object DailyTrendWidgetIMP : AbstractRemoteViewsPresenter() {
                 )
                 daily.day?.weatherCode?.let {
                     widgetItemView.setTopIconDrawable(
-                        ResourceHelper.getWidgetNotificationIcon(provider, it, true, minimalIcon, lightTheme)
+                        ResourceHelper.getWidgetNotificationIcon(
+                            context,
+                            provider,
+                            it,
+                            true,
+                            minimalIcon,
+                            lightTheme,
+                            location.forecastSource,
+                            daily.day?.weatherText
+                        )
                     )
                 }
                 val daytimePrecipitationProbability = daily.day?.precipitationProbability?.total
@@ -278,7 +287,16 @@ object DailyTrendWidgetIMP : AbstractRemoteViewsPresenter() {
                 widgetItemView.trendItemView.setHistogramAlpha(if (lightTheme) 0.2f else 0.5f)
                 daily.night?.weatherCode?.let {
                     widgetItemView.setBottomIconDrawable(
-                        ResourceHelper.getWidgetNotificationIcon(provider, it, false, minimalIcon, lightTheme)
+                        ResourceHelper.getWidgetNotificationIcon(
+                            context,
+                            provider,
+                            it,
+                            false,
+                            minimalIcon,
+                            lightTheme,
+                            location.forecastSource,
+                            daily.night?.weatherText
+                        )
                     )
                 }
                 widgetItemView.setColor(lightTheme)

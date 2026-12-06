@@ -90,6 +90,7 @@ class ForecastNotificationNotifier(
         } else {
             daily.day?.weatherCode
         }
+        val weatherText: String? = if (daytime) daily.day?.weatherText else daily.night?.weatherText
         val temperatureUnit = SettingsManager.getInstance(context).getTemperatureUnit(context)
 
         val notification: Notification = with(completeNotificationBuilder) {
@@ -105,9 +106,25 @@ class ForecastNotificationNotifier(
             setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
             setAutoCancel(true)
             setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
-            setSmallIcon(ResourceHelper.getDefaultMinimalXmlIconId(weatherCode, daytime))
+            setSmallIcon(
+                ResourceHelper.getDefaultMinimalXmlIconId(
+                    weatherCode,
+                    daytime,
+                    location.forecastSource,
+                    weatherText
+                )
+            )
             weatherCode?.let {
-                setLargeIcon(ResourceHelper.getWeatherIcon(provider, it, daytime).toBitmap())
+                setLargeIcon(
+                    ResourceHelper.getWeatherIcon(
+                        context,
+                        provider,
+                        it,
+                        daytime,
+                        location.forecastSource,
+                        weatherText
+                    ).toBitmap()
+                )
             }
 
             setContentTitle(getDayString(daily, temperatureUnit))
@@ -142,9 +159,12 @@ class ForecastNotificationNotifier(
                     .invoke(
                         notification,
                         ResourceHelper.getMinimalIcon(
+                            context,
                             provider,
                             weather.current!!.weatherCode!!,
-                            daytime
+                            daytime,
+                            location.forecastSource,
+                            weather.current?.weatherText
                         )
                     )
             } catch (_: Exception) {

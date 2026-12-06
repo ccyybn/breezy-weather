@@ -185,11 +185,14 @@ object HourlyTrendWidgetIMP : AbstractRemoteViewsPresenter() {
                 hourly.weatherCode?.let {
                     widgetItemView.setTopIconDrawable(
                         ResourceHelper.getWidgetNotificationIcon(
+                            context,
                             provider,
                             it,
                             hourly.isDaylight,
                             minimalIcon,
-                            lightTheme
+                            lightTheme,
+                            location.forecastSource,
+                            hourly.weatherText
                         )
                     )
                 }

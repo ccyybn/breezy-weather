@@ -143,11 +143,14 @@ object DayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setImageViewUri(
                         dailyId[2],
                         ResourceHelper.getWidgetNotificationIconUri(
+                            context,
                             provider,
                             it,
                             dayTime = true,
                             minimalIcon,
-                            color.minimalIconColor
+                            color.minimalIconColor,
+                            location.forecastSource,
+                            weather.dailyForecastStartingToday.getOrNull(i)?.day?.weatherText
                         )
                     )
                 } ?: views.setViewVisibility(dailyId[2], View.INVISIBLE)
@@ -157,11 +160,14 @@ object DayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
                     views.setImageViewUri(
                         dailyId[2],
                         ResourceHelper.getWidgetNotificationIconUri(
+                            context,
                             provider,
                             it,
                             dayTime = false,
                             minimalIcon,
-                            color.minimalIconColor
+                            color.minimalIconColor,
+                            location.forecastSource,
+                            weather.dailyForecastStartingToday.getOrNull(i)?.night?.weatherText
                         )
                     )
                 } ?: views.setViewVisibility(dailyId[2], View.INVISIBLE)
@@ -261,11 +267,14 @@ object DayWeekWidgetIMP : AbstractRemoteViewsPresenter() {
             views.setImageViewUri(
                 R.id.widget_day_week_icon,
                 ResourceHelper.getWidgetNotificationIconUri(
+                    context,
                     helper,
                     it,
                     location.isDaylight,
                     minimalIcon,
-                    color.minimalIconColor
+                    color.minimalIconColor,
+                    location.forecastSource,
+                    weather.current?.weatherText
                 )
             )
         } ?: views.setViewVisibility(R.id.widget_day_week_icon, View.INVISIBLE)

@@ -108,7 +108,12 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 )
             } else {
                 setSmallIcon(
-                    ResourceHelper.getDefaultMinimalXmlIconId(current.weatherCode, dayTime)
+                    ResourceHelper.getDefaultMinimalXmlIconId(
+                        current.weatherCode,
+                        dayTime,
+                        location.forecastSource,
+                        current.weatherText
+                    )
                 )
             }
             setContent(
@@ -147,9 +152,12 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                         .invoke(
                             notification,
                             ResourceHelper.getMinimalIcon(
+                                context,
                                 provider,
                                 weatherCode,
-                                dayTime
+                                dayTime,
+                                location.forecastSource,
+                                current.weatherText
                             )
                         )
                 } catch (ignore: Exception) {
@@ -190,11 +198,14 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                 setImageViewUri(
                     R.id.notification_base_icon,
                     ResourceHelper.getWidgetNotificationIconUri(
+                        context,
                         provider,
                         weatherCode,
                         dayTime,
                         false,
-                        NotificationTextColor.GREY
+                        NotificationTextColor.GREY,
+                        location.forecastSource,
+                        current.weatherText
                     )
                 )
             }
@@ -271,6 +282,7 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
             viewIds.forEachIndexed { i, viewId ->
                 weather.dailyForecastStartingToday.getOrNull(i)?.let { daily ->
                     val weatherCode = if (weekIconDaytime) daily.day?.weatherCode else daily.night?.weatherCode
+                    val weatherText = if (weekIconDaytime) daily.day?.weatherText else daily.night?.weatherText
                     views.apply {
                         setTextViewText(
                             viewId.first,
@@ -293,11 +305,14 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                             setImageViewUri(
                                 viewId.third,
                                 ResourceHelper.getWidgetNotificationIconUri(
+                                    context,
                                     provider,
                                     weatherCode,
                                     weekIconDaytime,
                                     false,
-                                    NotificationTextColor.GREY
+                                    NotificationTextColor.GREY,
+                                    location.forecastSource,
+                                    weatherText
                                 )
                             )
                         }
@@ -330,11 +345,14 @@ object WidgetNotificationIMP : AbstractRemoteViewsPresenter() {
                             setImageViewUri(
                                 viewId.third,
                                 ResourceHelper.getWidgetNotificationIconUri(
+                                    context,
                                     provider,
                                     weatherCode,
                                     hourly.isDaylight,
                                     false,
-                                    NotificationTextColor.GREY
+                                    NotificationTextColor.GREY,
+                                    location.forecastSource,
+                                    hourly.weatherText
                                 )
                             )
                         }

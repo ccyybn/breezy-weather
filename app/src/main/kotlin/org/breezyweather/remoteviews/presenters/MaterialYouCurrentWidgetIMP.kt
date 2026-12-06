@@ -118,11 +118,14 @@ class MaterialYouCurrentWidgetIMP : AbstractRemoteViewsPresenter() {
                 views.setImageViewUri(
                     R.id.widget_material_you_current_currentIcon,
                     ResourceHelper.getWidgetNotificationIconUri(
+                        context,
                         provider,
                         it,
                         location.isDaylight,
                         false,
-                        NotificationTextColor.LIGHT
+                        NotificationTextColor.LIGHT,
+                        location.forecastSource,
+                        weather.current?.weatherText
                     )
                 )
 

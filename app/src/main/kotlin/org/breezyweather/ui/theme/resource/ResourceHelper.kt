@@ -50,7 +50,8 @@ object ResourceHelper {
     }
 
     /**
-     * Returns the weather icon, using China source specific tiered rain and snow icons when relevant.
+     * Returns the weather icon, using tiered rain and snow icons for sources that provide
+     * an intensity-distinguishable weather description (China and QWeather).
      * Other sources keep the icon provided by the selected icon pack.
      */
     fun getWeatherIcon(
@@ -61,39 +62,169 @@ object ResourceHelper {
         forecastSource: String?,
         weatherText: String?,
     ): Drawable {
-        if (forecastSource == "china") {
-            getChinaWeatherIconId(weatherText, dayTime)?.let { drawableRes ->
-                ResourcesCompat.getDrawable(context.resources, drawableRes, context.theme)?.let { return it }
+        if (isTieredWeatherSource(forecastSource)) {
+            getTieredWeatherIconKind(weatherText)?.let { kind ->
+                getTieredWeatherIconId(kind, dayTime).let { drawableRes ->
+                    ResourcesCompat.getDrawable(context.resources, drawableRes, context.theme)?.let { return it }
+                }
             }
         }
         return provider.getWeatherIcon(code, dayTime)
     }
 
+    private fun isTieredWeatherSource(forecastSource: String?): Boolean {
+        return forecastSource == "china" || forecastSource == "qweather"
+    }
+
+    private enum class TieredWeatherIcon {
+        RAIN_LIGHT,
+        RAIN_MODERATE,
+        RAIN_HEAVY,
+        RAIN_STORM,
+        RAIN_SHOWERS,
+        SNOW_LIGHT,
+        SNOW_MODERATE,
+        SNOW_HEAVY,
+        SNOW_STORM,
+        SNOW_SHOWERS,
+    }
+
+    private fun getTieredWeatherIconKind(weatherText: String?): TieredWeatherIcon? {
+        val text = weatherText?.lowercase()?.trim() ?: return null
+        return when (text) {
+            "light rain", "light to moderate rain", "drizzle",
+            "小雨", "小到中雨", "毛毛雨", "细雨",
+            -> TieredWeatherIcon.RAIN_LIGHT
+            "moderate rain", "moderate to heavy rain",
+            "中雨", "中到大雨",
+            -> TieredWeatherIcon.RAIN_MODERATE
+            "heavy rain", "extreme rain",
+            "大雨", "极端降雨",
+            -> TieredWeatherIcon.RAIN_HEAVY
+            "rainstorm", "heavy rainstorm", "severe rainstorm",
+            "heavy rain to rainstorm", "rainstorm to heavy rainstorm",
+            "heavy rainstorm to severe rainstorm",
+            "暴雨", "大暴雨", "特大暴雨", "大到暴雨", "暴雨到大暴雨", "大暴雨到特大暴雨",
+            -> TieredWeatherIcon.RAIN_STORM
+            "rain showers", "shower rain", "heavy shower rain",
+            "阵雨", "强阵雨", "陣雨", "強陣雨",
+            -> TieredWeatherIcon.RAIN_SHOWERS
+            "light snow", "light to moderate snow",
+            "小雪", "小到中雪",
+            -> TieredWeatherIcon.SNOW_LIGHT
+            "moderate snow", "moderate to heavy snow",
+            "中雪", "中到大雪",
+            -> TieredWeatherIcon.SNOW_MODERATE
+            "heavy snow", "大雪",
+            -> TieredWeatherIcon.SNOW_HEAVY
+            "snowstorm", "heavy snow to snowstorm", "暴雪", "大到暴雪",
+            -> TieredWeatherIcon.SNOW_STORM
+            "snow showers", "阵雪", "陣雪",
+            -> TieredWeatherIcon.SNOW_SHOWERS
+            else -> null
+        }
+    }
+
     @DrawableRes
-    private fun getChinaWeatherIconId(weatherText: String?, dayTime: Boolean): Int? {
-        return when (weatherText) {
-            "Light rain", "Light to moderate rain" -> R.drawable.weather_rain_light
-            "Moderate rain", "Moderate to heavy rain" -> R.drawable.weather_rain_moderate
-            "Heavy rain" -> R.drawable.weather_rain_heavy
-            "Rainstorm", "Heavy rainstorm", "Severe rainstorm",
-            "Heavy rain to rainstorm", "Rainstorm to heavy rainstorm",
-            "Heavy rainstorm to severe rainstorm",
-            -> R.drawable.weather_rain_storm
-            "Rain showers" -> if (dayTime) {
+    private fun getTieredWeatherIconId(kind: TieredWeatherIcon, dayTime: Boolean): Int {
+        return when (kind) {
+            TieredWeatherIcon.RAIN_LIGHT -> R.drawable.weather_rain_light
+            TieredWeatherIcon.RAIN_MODERATE -> R.drawable.weather_rain_moderate
+            TieredWeatherIcon.RAIN_HEAVY -> R.drawable.weather_rain_heavy
+            TieredWeatherIcon.RAIN_STORM -> R.drawable.weather_rain_storm
+            TieredWeatherIcon.RAIN_SHOWERS -> if (dayTime) {
                 R.drawable.weather_rain_showers
             } else {
                 R.drawable.weather_rain_light
             }
-            "Light snow", "Light to moderate snow" -> R.drawable.weather_snow_light
-            "Moderate snow", "Moderate to heavy snow" -> R.drawable.weather_snow_moderate
-            "Heavy snow" -> R.drawable.weather_snow_heavy
-            "Snowstorm", "Heavy snow to snowstorm" -> R.drawable.weather_snow_storm
-            "Snow showers" -> if (dayTime) {
+            TieredWeatherIcon.SNOW_LIGHT -> R.drawable.weather_snow_light
+            TieredWeatherIcon.SNOW_MODERATE -> R.drawable.weather_snow_moderate
+            TieredWeatherIcon.SNOW_HEAVY -> R.drawable.weather_snow_heavy
+            TieredWeatherIcon.SNOW_STORM -> R.drawable.weather_snow_storm
+            TieredWeatherIcon.SNOW_SHOWERS -> if (dayTime) {
                 R.drawable.weather_snow_showers
             } else {
                 R.drawable.weather_snow_light
             }
-            else -> null
+        }
+    }
+
+    @DrawableRes
+    private fun getTieredMinimalXmlIconId(kind: TieredWeatherIcon): Int {
+        return when (kind) {
+            TieredWeatherIcon.RAIN_LIGHT -> R.drawable.weather_rain_light_mini_xml
+            TieredWeatherIcon.RAIN_MODERATE -> R.drawable.weather_rain_moderate_mini_xml
+            TieredWeatherIcon.RAIN_HEAVY -> R.drawable.weather_rain_heavy_mini_xml
+            TieredWeatherIcon.RAIN_STORM -> R.drawable.weather_rain_storm_mini_xml
+            TieredWeatherIcon.RAIN_SHOWERS -> R.drawable.weather_rain_showers_mini_xml
+            TieredWeatherIcon.SNOW_LIGHT -> R.drawable.weather_snow_light_mini_xml
+            TieredWeatherIcon.SNOW_MODERATE -> R.drawable.weather_snow_moderate_mini_xml
+            TieredWeatherIcon.SNOW_HEAVY -> R.drawable.weather_snow_heavy_mini_xml
+            TieredWeatherIcon.SNOW_STORM -> R.drawable.weather_snow_storm_mini_xml
+            TieredWeatherIcon.SNOW_SHOWERS -> R.drawable.weather_snow_showers_mini_xml
+        }
+    }
+
+    @DrawableRes
+    private fun getTieredMinimalIconId(kind: TieredWeatherIcon, textColor: String?): Int {
+        fun pick(light: Int, grey: Int, dark: Int): Int {
+            return when (textColor) {
+                "light" -> light
+                "dark" -> dark
+                else -> grey
+            }
+        }
+        return when (kind) {
+            TieredWeatherIcon.RAIN_LIGHT -> pick(
+                R.drawable.weather_rain_light_mini_light,
+                R.drawable.weather_rain_light_mini_grey,
+                R.drawable.weather_rain_light_mini_dark
+            )
+            TieredWeatherIcon.RAIN_MODERATE -> pick(
+                R.drawable.weather_rain_moderate_mini_light,
+                R.drawable.weather_rain_moderate_mini_grey,
+                R.drawable.weather_rain_moderate_mini_dark
+            )
+            TieredWeatherIcon.RAIN_HEAVY -> pick(
+                R.drawable.weather_rain_heavy_mini_light,
+                R.drawable.weather_rain_heavy_mini_grey,
+                R.drawable.weather_rain_heavy_mini_dark
+            )
+            TieredWeatherIcon.RAIN_STORM -> pick(
+                R.drawable.weather_rain_storm_mini_light,
+                R.drawable.weather_rain_storm_mini_grey,
+                R.drawable.weather_rain_storm_mini_dark
+            )
+            TieredWeatherIcon.RAIN_SHOWERS -> pick(
+                R.drawable.weather_rain_showers_mini_light,
+                R.drawable.weather_rain_showers_mini_grey,
+                R.drawable.weather_rain_showers_mini_dark
+            )
+            TieredWeatherIcon.SNOW_LIGHT -> pick(
+                R.drawable.weather_snow_light_mini_light,
+                R.drawable.weather_snow_light_mini_grey,
+                R.drawable.weather_snow_light_mini_dark
+            )
+            TieredWeatherIcon.SNOW_MODERATE -> pick(
+                R.drawable.weather_snow_moderate_mini_light,
+                R.drawable.weather_snow_moderate_mini_grey,
+                R.drawable.weather_snow_moderate_mini_dark
+            )
+            TieredWeatherIcon.SNOW_HEAVY -> pick(
+                R.drawable.weather_snow_heavy_mini_light,
+                R.drawable.weather_snow_heavy_mini_grey,
+                R.drawable.weather_snow_heavy_mini_dark
+            )
+            TieredWeatherIcon.SNOW_STORM -> pick(
+                R.drawable.weather_snow_storm_mini_light,
+                R.drawable.weather_snow_storm_mini_grey,
+                R.drawable.weather_snow_storm_mini_dark
+            )
+            TieredWeatherIcon.SNOW_SHOWERS -> pick(
+                R.drawable.weather_snow_showers_mini_light,
+                R.drawable.weather_snow_showers_mini_grey,
+                R.drawable.weather_snow_showers_mini_dark
+            )
         }
     }
 
@@ -142,6 +273,51 @@ object ResourceHelper {
         return getWidgetNotificationIcon(provider, code, dayTime, minimal, if (darkText) "dark" else "light")
     }
 
+    fun getWidgetNotificationIcon(
+        context: Context,
+        provider: ResourceProvider,
+        code: WeatherCode,
+        dayTime: Boolean,
+        minimal: Boolean,
+        textColor: String?,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Drawable {
+        if (isTieredWeatherSource(forecastSource)) {
+            getTieredWeatherIconKind(weatherText)?.let { kind ->
+                val drawableRes = if (minimal) {
+                    getTieredMinimalIconId(kind, textColor)
+                } else {
+                    getTieredWeatherIconId(kind, dayTime)
+                }
+                ResourcesCompat.getDrawable(context.resources, drawableRes, context.theme)?.let { return it }
+            }
+        }
+        return getWidgetNotificationIcon(provider, code, dayTime, minimal, textColor)
+    }
+
+    fun getWidgetNotificationIcon(
+        context: Context,
+        provider: ResourceProvider,
+        code: WeatherCode,
+        dayTime: Boolean,
+        minimal: Boolean,
+        darkText: Boolean,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Drawable {
+        return getWidgetNotificationIcon(
+            context,
+            provider,
+            code,
+            dayTime,
+            minimal,
+            if (darkText) "dark" else "light",
+            forecastSource,
+            weatherText
+        )
+    }
+
     fun getWidgetNotificationIconUri(
         provider: ResourceProvider,
         code: WeatherCode,
@@ -157,6 +333,41 @@ object ResourceHelper {
             }
         }
         return provider.getWeatherIconUri(code, dayTime)
+    }
+
+    fun getWidgetNotificationIconUri(
+        context: Context,
+        provider: ResourceProvider,
+        code: WeatherCode,
+        dayTime: Boolean,
+        minimal: Boolean,
+        textColor: NotificationTextColor?,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Uri {
+        if (isTieredWeatherSource(forecastSource)) {
+            getTieredWeatherIconKind(weatherText)?.let { kind ->
+                val drawableRes = if (minimal) {
+                    getTieredMinimalIconId(
+                        kind,
+                        when (textColor) {
+                            NotificationTextColor.LIGHT -> "light"
+                            NotificationTextColor.DARK -> "dark"
+                            else -> null
+                        }
+                    )
+                } else {
+                    getTieredWeatherIconId(kind, dayTime)
+                }
+                return Uri.Builder()
+                    .scheme("android.resource")
+                    .authority(context.packageName)
+                    .appendPath("drawable")
+                    .appendPath(context.resources.getResourceEntryName(drawableRes))
+                    .build()
+            }
+        }
+        return getWidgetNotificationIconUri(provider, code, dayTime, minimal, textColor)
     }
 
     fun getMinimalXmlIcon(
@@ -175,6 +386,22 @@ object ResourceHelper {
         return provider.getMinimalIcon(code, daytime)
     }
 
+    fun getMinimalIcon(
+        context: Context,
+        provider: ResourceProvider,
+        code: WeatherCode,
+        daytime: Boolean,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Icon {
+        if (isTieredWeatherSource(forecastSource)) {
+            getTieredWeatherIconKind(weatherText)?.let { kind ->
+                return Icon.createWithResource(context, getTieredMinimalXmlIconId(kind))
+            }
+        }
+        return provider.getMinimalIcon(code, daytime)
+    }
+
     @DrawableRes
     fun getDefaultMinimalXmlIconId(
         code: WeatherCode?,
@@ -185,6 +412,21 @@ object ResourceHelper {
         }
         val id = DefaultResourceProvider().getMinimalXmlIconId(code, daytime)
         return if (id == 0) R.drawable.weather_clear_day_mini_xml else id
+    }
+
+    @DrawableRes
+    fun getDefaultMinimalXmlIconId(
+        code: WeatherCode?,
+        daytime: Boolean,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Int {
+        if (isTieredWeatherSource(forecastSource)) {
+            getTieredWeatherIconKind(weatherText)?.let { kind ->
+                return getTieredMinimalXmlIconId(kind)
+            }
+        }
+        return getDefaultMinimalXmlIconId(code, daytime)
     }
 
     fun getShortcutsIcon(

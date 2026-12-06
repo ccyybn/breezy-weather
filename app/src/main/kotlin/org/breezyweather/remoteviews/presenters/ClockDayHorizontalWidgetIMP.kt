@@ -140,7 +140,16 @@ object ClockDayHorizontalWidgetIMP : AbstractRemoteViewsPresenter() {
             views.setViewVisibility(R.id.widget_clock_day_icon, View.VISIBLE)
             views.setImageViewUri(
                 R.id.widget_clock_day_icon,
-                ResourceHelper.getWidgetNotificationIconUri(provider, it, dayTime, minimalIcon, color.minimalIconColor)
+                ResourceHelper.getWidgetNotificationIconUri(
+                    context,
+                    provider,
+                    it,
+                    dayTime,
+                    minimalIcon,
+                    color.minimalIconColor,
+                    location.forecastSource,
+                    weather.current?.weatherText
+                )
             )
         } ?: views.setViewVisibility(R.id.widget_clock_day_icon, View.INVISIBLE)
         views.setTextViewText(

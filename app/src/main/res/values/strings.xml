@@ -719,6 +719,10 @@
     <string name="settings_weather_source_eccc_api_key" translatable="false">@string/settings_source_api_key</string>
     <string name="settings_weather_source_open_weather_api_key" translatable="false">@string/settings_source_api_key</string>
     <string name="settings_weather_source_pirate_weather_api_key" translatable="false">@string/settings_source_api_key</string>
+    <string name="settings_weather_source_qweather_api_host" translatable="false">API host</string>
+    <string name="settings_weather_source_qweather_api_host_summary" translatable="false">Your personal API host from the QWeather Console</string>
+    <string name="settings_weather_source_qweather_api_host_invalid" translatable="false">Enter a valid hostname</string>
+    <string name="settings_weather_source_qweather_api_key" translatable="false">@string/settings_source_api_key</string>
     <string name="settings_weather_source_here_api_key" translatable="false">@string/settings_source_api_key</string>
     <string name="settings_weather_source_mf_api_key" translatable="false">@string/settings_source_api_key</string>
     <string name="settings_weather_source_atmo_aura_api_key" translatable="false">@string/settings_source_api_key</string>
