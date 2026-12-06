@@ -30,13 +30,13 @@ import kotlin.math.sin
 class SunImplementor(
     @Size(2) canvasSizes: IntArray,
     animate: Boolean,
-    darkMode: Boolean,
 ) : WeatherAnimationImplementor() {
     private val mAnimate = animate
     private val mPaint = Paint().apply {
         style = Paint.Style.FILL
         isAntiAlias = true
-        color = if (darkMode) Color.BLACK else Color.WHITE
+        // Warm white: keeps the sun white with a slight yellow tint in both light and dark themes
+        color = Color.rgb(255, 248, 225)
     }
     private val mAngles = FloatArray(3)
     private val mUnitSizes: FloatArray = floatArrayOf(
