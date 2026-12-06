@@ -26,7 +26,6 @@ import org.breezyweather.common.extensions.uncapitalize
 import org.breezyweather.domain.location.model.getPlace
 import org.breezyweather.domain.settings.SettingsManager
 import java.util.Date
-import kotlin.time.Duration.Companion.hours
 
 class LocationModel(
     context: Context,
@@ -37,14 +36,12 @@ class LocationModel(
     var weatherText: String? = null
     val currentPosition: Boolean = location.isCurrentPosition
     val title: String = (if (location.isCurrentPosition) "⊙ " else "") + location.getPlace(context)
-    var alerts: Int = 0
     var body: String
 
     init {
         location.weather?.let { weather ->
             weatherCode = weather.current?.weatherCode
             weatherText = weather.current?.weatherText
-            alerts = weather.currentAlertList.size
         }
         body = getWeatherText(context)
     }
@@ -56,17 +53,6 @@ class LocationModel(
 
         val refreshTime = location.weather?.base?.refreshTime
             ?: return location.administrationLevels()
-
-        if (!location.alertSource.isNullOrEmpty()) {
-            if (refreshTime.time < Date().time - 24.hours.inWholeMilliseconds) {
-                return context.getString(
-                    R.string.location_last_updated_x,
-                    refreshTime.getRelativeTime(context).uncapitalize(context.currentLocale)
-                )
-            } else if (alerts > 0) {
-                return "⚠ " + context.getString(R.string.location_has_active_alerts)
-            }
-        }
 
         val validity = SettingsManager.getInstance(context).updateInterval.validity
         return if (refreshTime.time < Date().time - validity.inWholeMilliseconds) {

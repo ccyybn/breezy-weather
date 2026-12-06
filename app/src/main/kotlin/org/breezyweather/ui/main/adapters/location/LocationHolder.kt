@@ -21,7 +21,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.content.ContextCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.breezyweather.R
@@ -75,8 +74,6 @@ class LocationHolder(
         mBinding.item.setBackgroundColor(
             if (model.selected) {
                 context.getThemeColor(com.google.android.material.R.attr.colorPrimaryContainer)
-            } else if (model.alerts > 0) {
-                ContextCompat.getColor(context, R.color.alert_background)
             } else {
                 elevatedSurfaceColor
             }
@@ -86,8 +83,6 @@ class LocationHolder(
             ColorStateList.valueOf(
                 if (model.selected) {
                     context.getThemeColor(com.google.android.material.R.attr.colorOnPrimaryContainer)
-                } else if (model.alerts > 0) {
-                    ContextCompat.getColor(context, R.color.alert_text)
                 } else {
                     context.getThemeColor(androidx.appcompat.R.attr.colorPrimary)
                 }
@@ -125,13 +120,7 @@ class LocationHolder(
             mBinding.title2.visibility = View.GONE
         } else {
             mBinding.title2.visibility = View.VISIBLE
-            mBinding.title2.setTextColor(
-                if (model.alerts > 0) {
-                    ContextCompat.getColor(context, R.color.alert_text)
-                } else {
-                    context.getThemeColor(R.attr.colorBodyText)
-                }
-            )
+            mBinding.title2.setTextColor(context.getThemeColor(R.attr.colorBodyText))
             mBinding.title2.text = model.body
         }
 
