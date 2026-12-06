@@ -430,6 +430,7 @@ fun TemperatureHeader(
             temperature = it.second.temperature,
             weatherCode = it.second.weatherCode,
             weatherText = it.second.weatherText,
+            forecastSource = location.forecastSource,
             isDaytime = it.second.isDaylight,
             animated = false, // Doesn't redraw otherwise
             normals = null,
@@ -438,11 +439,12 @@ fun TemperatureHeader(
             temperatureUnit = temperatureUnit
         )
     } ?: WeatherConditionSummary(
-        daily,
-        showRealTemp,
-        normals,
-        daily.date.getCalendarMonth(location).getDisplayName(context.currentLocale),
-        temperatureUnit
+        daily = daily,
+        forecastSource = location.forecastSource,
+        showRealTemp = showRealTemp,
+        normals = normals,
+        monthFormatted = daily.date.getCalendarMonth(location).getDisplayName(context.currentLocale),
+        temperatureUnit = temperatureUnit
     )
 }
 
@@ -490,6 +492,7 @@ private fun TemperatureSwitcher(
 @Composable
 private fun WeatherConditionSummary(
     daily: Daily,
+    forecastSource: String?,
     showRealTemp: Boolean,
     normals: Normals?,
     monthFormatted: String,
@@ -513,8 +516,9 @@ private fun WeatherConditionSummary(
                     temperature = day.temperature,
                     weatherCode = day.weatherCode,
                     weatherText = day.weatherText,
+                    forecastSource = forecastSource,
                     isDaytime = true,
-                    animated = true,
+                    animated = false,
                     normals = normals,
                     monthFormatted = monthFormatted,
                     keepSpaceForSubtext = normals?.daytimeTemperature != null || normals?.nighttimeTemperature != null,
@@ -535,8 +539,9 @@ private fun WeatherConditionSummary(
                     temperature = night.temperature,
                     weatherCode = night.weatherCode,
                     weatherText = night.weatherText,
+                    forecastSource = forecastSource,
                     isDaytime = false,
-                    animated = true,
+                    animated = false,
                     normals = normals,
                     monthFormatted = monthFormatted,
                     keepSpaceForSubtext = normals?.daytimeTemperature != null || normals?.nighttimeTemperature != null,
@@ -554,6 +559,7 @@ private fun WeatherConditionItem(
     temperature: breezyweather.domain.weather.model.Temperature?,
     weatherCode: WeatherCode?,
     weatherText: String?,
+    forecastSource: String?,
     isDaytime: Boolean,
     animated: Boolean,
     normals: Normals?,
@@ -621,12 +627,24 @@ private fun WeatherConditionItem(
             }
             if (context.isLandscape) {
                 Spacer(Modifier.width(dimensionResource(R.dimen.large_margin)))
-                WeatherCondition(weatherCode, weatherText, isDaytime = isDaytime, animated = animated)
+                WeatherCondition(
+                    weatherCode,
+                    weatherText,
+                    isDaytime = isDaytime,
+                    animated = animated,
+                    forecastSource = forecastSource
+                )
             }
         }
         if (!context.isLandscape) {
             Spacer(Modifier.height(dimensionResource(R.dimen.small_margin)))
-            WeatherCondition(weatherCode, weatherText, isDaytime = isDaytime, animated = animated)
+            WeatherCondition(
+                weatherCode,
+                weatherText,
+                isDaytime = isDaytime,
+                animated = animated,
+                forecastSource = forecastSource
+            )
         }
     }
 }
@@ -718,6 +736,7 @@ fun WeatherCondition(
     isDaytime: Boolean,
     animated: Boolean,
     modifier: Modifier = Modifier,
+    forecastSource: String? = null,
 ) {
     val context = LocalContext.current
 
@@ -750,7 +769,14 @@ fun WeatherCondition(
                 )
             } else {
                 Image(
-                    bitmap = provider.getWeatherIcon(weatherCode, isDaytime).toBitmap().asImageBitmap(),
+                    bitmap = ResourceHelper.getWeatherIcon(
+                        context,
+                        provider,
+                        weatherCode,
+                        isDaytime,
+                        forecastSource,
+                        weatherText
+                    ).toBitmap().asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier
                         .size(dimensionResource(R.dimen.small_weather_icon_size))
@@ -863,7 +889,14 @@ private fun TemperatureChart(
             { x: Long ->
                 mappedValues[x]?.let { hourly ->
                     hourly.weatherCode?.let {
-                        ResourceHelper.getWeatherIcon(provider, it, hourly.isDaylight)
+                        ResourceHelper.getWeatherIcon(
+                            context,
+                            provider,
+                            it,
+                            hourly.isDaylight,
+                            location.forecastSource,
+                            hourly.weatherText
+                        )
                             .toBitmap(iconSizePx, iconSizePx)
                             .asImageBitmap()
                     }

@@ -106,7 +106,16 @@ class DailyFeelsLikeAdapter(
                 }
             }
             dailyItem.setDayIconDrawable(
-                daily.day?.weatherCode?.let { ResourceHelper.getWeatherIcon(mResourceProvider, it, true) },
+                daily.day?.weatherCode?.let {
+                    ResourceHelper.getWeatherIcon(
+                        activity,
+                        mResourceProvider,
+                        it,
+                        true,
+                        location.forecastSource,
+                        daily.day?.weatherText
+                    )
+                },
                 missingIconVisibility = View.INVISIBLE
             )
             val daytimePrecipitationProbability = daily.day?.precipitationProbability?.total
@@ -163,7 +172,16 @@ class DailyFeelsLikeAdapter(
             )
             mPolylineAndHistogramView.setHistogramAlpha(if (lightTheme) 0.2f else 0.5f)
             dailyItem.setNightIconDrawable(
-                daily.night?.weatherCode?.let { ResourceHelper.getWeatherIcon(mResourceProvider, it, false) },
+                daily.night?.weatherCode?.let {
+                    ResourceHelper.getWeatherIcon(
+                        activity,
+                        mResourceProvider,
+                        it,
+                        false,
+                        location.forecastSource,
+                        daily.night?.weatherText
+                    )
+                },
                 missingIconVisibility = View.INVISIBLE
             )
             dailyItem.contentDescription = talkBackBuilder.toString()

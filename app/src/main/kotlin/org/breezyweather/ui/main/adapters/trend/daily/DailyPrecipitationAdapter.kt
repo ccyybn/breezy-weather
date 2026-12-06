@@ -93,7 +93,16 @@ class DailyPrecipitationAdapter(
                     .append(activity.getString(R.string.precipitation_none))
             }
             dailyItem.setDayIconDrawable(
-                daily.day?.weatherCode?.let { ResourceHelper.getWeatherIcon(mResourceProvider, it, true) },
+                daily.day?.weatherCode?.let {
+                    ResourceHelper.getWeatherIcon(
+                        activity,
+                        mResourceProvider,
+                        it,
+                        true,
+                        location.forecastSource,
+                        daily.day?.weatherText
+                    )
+                },
                 missingIconVisibility = View.INVISIBLE
             )
             mDoubleHistogramView.setData(
@@ -113,7 +122,16 @@ class DailyPrecipitationAdapter(
             )
             mDoubleHistogramView.setHistogramAlphas(1f, 0.5f)
             dailyItem.setNightIconDrawable(
-                daily.night?.weatherCode?.let { ResourceHelper.getWeatherIcon(mResourceProvider, it, false) },
+                daily.night?.weatherCode?.let {
+                    ResourceHelper.getWeatherIcon(
+                        activity,
+                        mResourceProvider,
+                        it,
+                        false,
+                        location.forecastSource,
+                        daily.night?.weatherText
+                    )
+                },
                 missingIconVisibility = View.INVISIBLE
             )
             dailyItem.contentDescription = talkBackBuilder.toString()

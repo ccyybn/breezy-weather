@@ -49,6 +49,54 @@ object ResourceHelper {
         return provider.getWeatherIcon(code, dayTime)
     }
 
+    /**
+     * Returns the weather icon, using China source specific tiered rain and snow icons when relevant.
+     * Other sources keep the icon provided by the selected icon pack.
+     */
+    fun getWeatherIcon(
+        context: Context,
+        provider: ResourceProvider,
+        code: WeatherCode,
+        dayTime: Boolean,
+        forecastSource: String?,
+        weatherText: String?,
+    ): Drawable {
+        if (forecastSource == "china") {
+            getChinaWeatherIconId(weatherText, dayTime)?.let { drawableRes ->
+                ResourcesCompat.getDrawable(context.resources, drawableRes, context.theme)?.let { return it }
+            }
+        }
+        return provider.getWeatherIcon(code, dayTime)
+    }
+
+    @DrawableRes
+    private fun getChinaWeatherIconId(weatherText: String?, dayTime: Boolean): Int? {
+        return when (weatherText) {
+            "Light rain", "Light to moderate rain" -> R.drawable.weather_rain_light
+            "Moderate rain", "Moderate to heavy rain" -> R.drawable.weather_rain_moderate
+            "Heavy rain" -> R.drawable.weather_rain_heavy
+            "Rainstorm", "Heavy rainstorm", "Severe rainstorm",
+            "Heavy rain to rainstorm", "Rainstorm to heavy rainstorm",
+            "Heavy rainstorm to severe rainstorm",
+            -> R.drawable.weather_rain_storm
+            "Rain showers" -> if (dayTime) {
+                R.drawable.weather_rain_showers
+            } else {
+                R.drawable.weather_rain_light
+            }
+            "Light snow", "Light to moderate snow" -> R.drawable.weather_snow_light
+            "Moderate snow", "Moderate to heavy snow" -> R.drawable.weather_snow_moderate
+            "Heavy snow" -> R.drawable.weather_snow_heavy
+            "Snowstorm", "Heavy snow to snowstorm" -> R.drawable.weather_snow_storm
+            "Snow showers" -> if (dayTime) {
+                R.drawable.weather_snow_showers
+            } else {
+                R.drawable.weather_snow_light
+            }
+            else -> null
+        }
+    }
+
     @Size(3)
     fun getWeatherIcons(
         provider: ResourceProvider,

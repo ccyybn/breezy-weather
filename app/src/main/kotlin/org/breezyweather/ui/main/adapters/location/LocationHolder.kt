@@ -29,6 +29,7 @@ import org.breezyweather.common.extensions.DEFAULT_CARD_LIST_ITEM_ELEVATION_DP
 import org.breezyweather.common.extensions.getThemeColor
 import org.breezyweather.databinding.ItemLocationCardBinding
 import org.breezyweather.domain.location.model.isDaylight
+import org.breezyweather.ui.theme.resource.ResourceHelper
 import org.breezyweather.ui.theme.resource.providers.ResourceProvider
 
 class LocationHolder(
@@ -94,10 +95,20 @@ class LocationHolder(
         )
         mBinding.sortButton.visibility = View.VISIBLE
         mBinding.content.setPaddingRelative(0, 0, 0, 0)
-        if (model.weatherCode != null) {
+        val weatherCode = model.weatherCode
+        if (weatherCode != null) {
             mBinding.weatherIcon.apply {
                 visibility = View.VISIBLE
-                setImageDrawable(resourceProvider.getWeatherIcon(model.weatherCode, model.location.isDaylight))
+                setImageDrawable(
+                    ResourceHelper.getWeatherIcon(
+                        context,
+                        resourceProvider,
+                        weatherCode,
+                        model.location.isDaylight,
+                        model.location.forecastSource,
+                        model.weatherText
+                    )
+                )
             }
         } else {
             mBinding.weatherIcon.visibility = View.GONE

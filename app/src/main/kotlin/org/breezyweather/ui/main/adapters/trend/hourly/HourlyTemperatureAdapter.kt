@@ -77,7 +77,14 @@ class HourlyTemperatureAdapter(
             }
             hourlyItem.setIconDrawable(
                 hourly.weatherCode?.let {
-                    ResourceHelper.getWeatherIcon(mResourceProvider, it, hourly.isDaylight)
+                    ResourceHelper.getWeatherIcon(
+                        activity,
+                        mResourceProvider,
+                        it,
+                        hourly.isDaylight,
+                        location.forecastSource,
+                        hourly.weatherText
+                    )
                 },
                 missingIconVisibility = View.INVISIBLE
             )
